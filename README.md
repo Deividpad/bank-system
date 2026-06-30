@@ -68,7 +68,7 @@ The Docker compose setup also provides:
 - Spring Kafka
 - Liquibase
 - PostgreSQL
-- H2 for `ms-account` integration tests
+- PostgreSQL Testcontainers for `ms-account` integration tests
 - MapStruct
 - Lombok
 - JUnit 5
@@ -113,11 +113,18 @@ Service base URLs:
 - `ms-client`: `http://localhost:8085/bank/client/api/v1`
 - `ms-account`: `http://localhost:8095/bank/account/api/v1`
 
+API documentation:
+
+- `ms-client` Swagger UI: `http://localhost:8085/bank/client/api/v1/swagger-ui/index.html`
+- `ms-account` Swagger UI: `http://localhost:8095/bank/account/api/v1/swagger-ui/index.html`
+
+Postman collection:
+
+- `docs/bank_app.postman_collection.json`
+- It includes the main requests needed to exercise both services end to end.
+
 If you run the services outside Docker, both modules expect PostgreSQL and Kafka to be available and the usual environment variables to be set:
 
-- `DB_HOST`
-- `DB_PORT`
-- `DB_NAME`
 - `DB_USERNAME`
 - `DB_PASSWORD`
 
