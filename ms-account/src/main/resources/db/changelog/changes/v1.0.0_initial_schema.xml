@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+            http://www.liquibase.org/xml/ns/dbchangelog
+            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="create-account-number-sequence" author="david">
+        <createSequence
+                sequenceName="account_number_seq"
+                startValue="1"
+                incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="create-customer-reference-table" author="david">
+        <createTable tableName="customer_reference">
+            <column name="customer_id" type="VARCHAR(50)">
+                <constraints primaryKey="true"
+                             nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="version" type="BIGINT" defaultValueNumeric="0"/>
+        </createTable>
+
+    </changeSet>
+
+    <changeSet id="create-account-table" author="david">
+        <createTable tableName="account">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="account_number" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="account_type" type="VARCHAR(20)"> <!-- Matches EnumType.STRING with length 20 -->
+                <constraints nullable="false"/>
+            </column>
+            <column name="balance" type="DECIMAL(15, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="customer_id" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="version" type="BIGINT" defaultValueNumeric="0"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="account"
+                baseColumnNames="customer_id"
+                referencedTableName="customer_reference"
+                referencedColumnNames="customer_id"
+                constraintName="fk_account_customer_reference"
+                onDelete="RESTRICT"/>
+    </changeSet>
+
+    <changeSet id="create-transaction-table" author="david">
+        <createTable tableName="transaction">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="date" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="transaction_type" type="VARCHAR(20)"> <!-- Matches EnumType.STRING with length 20 -->
+                <constraints nullable="false"/>
+            </column>
+            <column name="amount" type="DECIMAL(15, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="available_balance" type="DECIMAL(15, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(200)"/>
+            <column name="account_id" type="BIGINT"> <!-- Automatically joins to account.id via implicit naming convention -->
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="version" type="BIGINT" defaultValueNumeric="0"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="transaction"
+                                 baseColumnNames="account_id"
+                                 constraintName="fk_transaction_account"
+                                 referencedTableName="account"
+                                 referencedColumnNames="id"
+                                 onDelete="RESTRICT"/>
+    </changeSet>
+
+</databaseChangeLog>
