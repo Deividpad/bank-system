@@ -68,7 +68,7 @@ The Docker compose setup also provides:
 - Spring Kafka
 - Liquibase
 - PostgreSQL
-- PostgreSQL Testcontainers for `ms-account` integration tests
+- H2 for `ms-account` integration tests
 - MapStruct
 - Lombok
 - JUnit 5
