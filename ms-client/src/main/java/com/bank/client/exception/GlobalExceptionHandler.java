@@ -95,6 +95,13 @@ public class GlobalExceptionHandler {
 
     }
 
+    @ExceptionHandler(InvalidSortFieldException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidSortField(
+            InvalidSortFieldException ex, HttpServletRequest request) {
+        return buildResponse(
+                HttpStatus.BAD_REQUEST, ResponseCode.INVALID_SORT_FIELD_EXCEPTION.getCode() + " -> " + ex.getMessage(), request.getRequestURI());
+    }
+
     private ResponseEntity<ErrorResponse> buildResponse(
             HttpStatus status, String message, String path) {
 

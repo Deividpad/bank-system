@@ -13,7 +13,9 @@ import com.bank.client.dto.events.CustomerReferenceEventDTO;
 import com.bank.client.dto.request.CustomerPasswordRequestDTO;
 import com.bank.client.dto.request.CustomerRequestDTO;
 import com.bank.client.dto.request.CustomerUpdateRequestDTO;
+import com.bank.client.dto.request.PageRequestDTO;
 import com.bank.client.dto.response.CustomerResponseDTO;
+import com.bank.client.dto.response.PageResponse;
 import com.bank.client.entity.Customer;
 import com.bank.client.exception.BusinessException;
 import com.bank.client.exception.ResourceNotFoundException;
@@ -31,6 +33,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
@@ -117,15 +124,38 @@ class CustomerServiceImplTest {
         Customer customer = customer("John Doe", "M", 32, "ID-123", "Street 123", "5551234", "CUST-2026-000001", "encodedSecret", CustomerStatus.ACTIVE);
         customer.setId(1L);
 
-        when(customerRepository.findAll()).thenReturn(List.of(customer));
+        PageRequestDTO request = PageRequestDTO.builder()
+                .page(1)
+                .size(10)
+                .sortDirection("ASC")
+                .build();
 
-        List<CustomerResponseDTO> response = service.findAll();
+        Page<Customer> customersPage =
+                new PageImpl<>(
+                        List.of(customer),
+                        PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "name")),
+                        1);
 
-        assertEquals(1, response.size());
-        assertEquals(1L, response.get(0).getId());
-        assertEquals("CUST-2026-000001", response.get(0).getCustomerId());
-        assertEquals("ACTIVE", response.get(0).getStatus());
-        verify(customerRepository).findAll();
+        when(customerRepository.findAll(any(Pageable.class))).thenReturn(customersPage);
+
+        PageResponse<CustomerResponseDTO> response = service.findAll(request);
+
+        assertEquals(1, response.getData().size());
+        assertEquals(1L, response.getData().get(0).getId());
+        assertEquals("CUST-2026-000001", response.getData().get(0).getCustomerId());
+        assertEquals("ACTIVE", response.getData().get(0).getStatus());
+        assertEquals(1, response.getPage());
+        assertEquals(10, response.getSize());
+        assertEquals(1L, response.getTotalElements());
+        assertEquals(1, response.getTotalPages());
+        assertEquals(true, response.isLast());
+
+        ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
+        verify(customerRepository).findAll(pageableCaptor.capture());
+        Pageable pageable = pageableCaptor.getValue();
+        assertEquals(0, pageable.getPageNumber());
+        assertEquals(10, pageable.getPageSize());
+        assertEquals(Sort.by(Sort.Direction.ASC, "name"), pageable.getSort());
     }
 
     @Test

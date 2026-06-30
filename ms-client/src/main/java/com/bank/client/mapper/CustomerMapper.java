@@ -7,13 +7,10 @@ import com.bank.client.entity.Customer;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
-import java.util.List;
-
 @Mapper
 public interface CustomerMapper {
     CustomerMapper INSTANCE = Mappers.getMapper(CustomerMapper.class);
     Customer toEntity(CustomerRequestDTO customerRequestDTO);
     CustomerResponseDTO toDto(Customer customer);
     CustomerReferenceEventDTO toEventDto(Customer customer);
-    List<CustomerResponseDTO> toListDto(List<Customer> customers);
 }

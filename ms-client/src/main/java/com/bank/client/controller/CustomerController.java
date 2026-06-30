@@ -3,7 +3,9 @@ package com.bank.client.controller;
 import com.bank.client.dto.request.CustomerPasswordRequestDTO;
 import com.bank.client.dto.request.CustomerRequestDTO;
 import com.bank.client.dto.request.CustomerUpdateRequestDTO;
+import com.bank.client.dto.request.PageRequestDTO;
 import com.bank.client.dto.response.CustomerResponseDTO;
+import com.bank.client.dto.response.PageResponse;
 import com.bank.client.service.CustomerService;
 import com.bank.client.util.CustomerStatus;
 import com.bank.client.util.ResponseCode;
@@ -12,8 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -28,8 +28,8 @@ public class CustomerController {
     }
 
     @GetMapping
-    public ResponseEntity<List<CustomerResponseDTO>> getAllCustomers() {
-        return ResponseEntity.ok(customerService.findAll());
+    public ResponseEntity<PageResponse<CustomerResponseDTO>> getAllCustomers(@Valid @RequestBody PageRequestDTO pageRequestDTO) {
+        return ResponseEntity.ok(customerService.findAll(pageRequestDTO));
     }
 
     @GetMapping("/{id}")

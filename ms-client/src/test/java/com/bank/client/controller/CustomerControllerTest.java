@@ -14,12 +14,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.bank.client.dto.request.CustomerPasswordRequestDTO;
 import com.bank.client.dto.request.CustomerRequestDTO;
+import com.bank.client.dto.request.PageRequestDTO;
 import com.bank.client.dto.request.CustomerUpdateRequestDTO;
 import com.bank.client.dto.response.CustomerResponseDTO;
+import com.bank.client.dto.response.PageResponse;
 import com.bank.client.service.CustomerService;
 import com.bank.client.util.CustomerStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
+import org.springframework.data.domain.PageImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -64,16 +67,33 @@ class CustomerControllerTest {
     }
 
     @Test
-    void getAllCustomersReturnsList() throws Exception {
-        when(customerService.findAll()).thenReturn(List.of(customerResponse(1L, "CUST-2026-000001", "ACTIVE")));
+    void getAllCustomersReturnsPage() throws Exception {
+        PageRequestDTO request = PageRequestDTO.builder()
+                .page(1)
+                .size(10)
+                .sortDirection("ASC")
+                .build();
 
-        mockMvc.perform(get("/customer"))
+        PageResponse<CustomerResponseDTO> response = PageResponse.of(
+                new PageImpl<>(List.of(customerResponse(1L, "CUST-2026-000001", "ACTIVE"))));
+
+        when(customerService.findAll(any(PageRequestDTO.class))).thenReturn(response);
+
+        mockMvc.perform(
+                        get("/customer")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].customerId").value("CUST-2026-000001"))
-                .andExpect(jsonPath("$[0].status").value("ACTIVE"));
+                .andExpect(jsonPath("$.data[0].id").value(1))
+                .andExpect(jsonPath("$.data[0].customerId").value("CUST-2026-000001"))
+                .andExpect(jsonPath("$.data[0].status").value("ACTIVE"))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.totalPages").value(1))
+                .andExpect(jsonPath("$.last").value(true));
 
-        verify(customerService).findAll();
+        verify(customerService).findAll(any(PageRequestDTO.class));
     }
 
     @Test

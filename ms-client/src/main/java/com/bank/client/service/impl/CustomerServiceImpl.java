@@ -1,5 +1,7 @@
 package com.bank.client.service.impl;
 
+import com.bank.client.dto.request.PageRequestDTO;
+import com.bank.client.dto.response.PageResponse;
 import com.bank.client.messaging.KafkaMessagePublisher;
 import com.bank.client.service.generator.CustomerIdGenerator;
 import com.bank.client.dto.request.CustomerPasswordRequestDTO;
@@ -12,9 +14,7 @@ import com.bank.client.exception.ResourceNotFoundException;
 import com.bank.client.mapper.CustomerMapper;
 import com.bank.client.repository.CustomerRepository;
 import com.bank.client.service.CustomerService;
-import com.bank.client.util.CustomerStatus;
-import com.bank.client.util.KafkaTopics;
-import com.bank.client.util.ResponseCode;
+import com.bank.client.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -53,8 +53,10 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CustomerResponseDTO> findAll() {
-        return customerMapper.toListDto(customerRepository.findAll());
+    public PageResponse<CustomerResponseDTO> findAll(PageRequestDTO pageRequestDTO) {
+        PageableUtil.setDefaultSortBy(pageRequestDTO, OrderFields.Customer.CUSTOMER_NAME);
+        return PageResponse.of(customerRepository.findAll(PageableUtil.build(pageRequestDTO, OrderFields.Customer.FIELDS)).map(customerMapper::toDto));
+
     }
 
     @Override
